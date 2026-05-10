@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WareHouse Pro</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f5f4f0;--surface:#ffffff;--surface2:#f0efe9;--border:#e2e1d9;
+    --text:#1a1a18;--text2:#6b6b66;--text3:#9b9b96;
+    --blue:#1a5fb4;--blue-bg:#ddeeff;--blue-text:#0d3d7a;
+    --green:#2d6a2d;--green-bg:#d8f0d8;--green-text:#1a4a1a;
+    --red:#c0392b;--red-bg:#fce8e6;--red-text:#7a1a1a;
+    --amber:#8a5a00;--amber-bg:#fdf0d0;--amber-text:#5a3a00;
+    --radius:10px;--radius-lg:14px;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+  .app{display:flex;height:100vh;overflow:hidden}
+
+  /* SIDEBAR */
+  .sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+  .logo{padding:22px 18px 18px;border-bottom:1px solid var(--border)}
+  .logo-name{font-size:15px;font-weight:600;letter-spacing:-.3px}
+  .logo-tag{font-size:11px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
+  .nav{flex:1;padding:10px 0}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:var(--text2);cursor:pointer;border-left:2px solid transparent;transition:.15s;user-select:none}
+  .nav-item:hover{background:var(--surface2);color:var(--text)}
+  .nav-item.active{color:var(--blue);border-left-color:var(--blue);background:var(--blue-bg)}
+  .nav-icon{width:15px;height:15px;flex-shrink:0;opacity:.7}
+  .nav-item.active .nav-icon{opacity:1}
+  .sidebar-footer{padding:14px 18px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:15px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .page-title{font-size:15px;font-weight:600;letter-spacing:-.2px}
+  .topbar-right{display:flex;align-items:center;gap:10px}
+  .content{flex:1;overflow-y:auto;padding:22px 24px}
+
+  /* PANELS */
+  .panel{display:none}.panel.active{display:block}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat-card{background:var(--surface2);border-radius:var(--radius);padding:16px}
+  .stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;font-family:'DM Mono',monospace}
+  .stat-value{font-size:24px;font-weight:600;letter-spacing:-.5px}
+  .stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+  .v-green{color:var(--green)}.v-red{color:var(--red)}.v-amber{color:var(--amber)}.v-blue{color:var(--blue)}
+
+  /* CARDS */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+  .card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card-title{font-size:13px;font-weight:600;letter-spacing:-.2px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+  /* TABLE */
+  .table{width:100%;border-collapse:collapse;font-size:13px}
+  .table th{padding:10px 18px;text-align:left;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;background:var(--surface2);border-bottom:1px solid var(--border)}
+  .table td{padding:10px 18px;border-bottom:1px solid var(--border)}
+  .table tr:last-child td{border-bottom:none}
+  .table tbody tr:hover td{background:var(--surface2)}
+  .empty-row td{color:var(--text3);font-style:italic}
+
+  /* BADGES */
+  .badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace}
+  .badge-green{background:var(--green-bg);color:var(--green-text)}
+  .badge-red{background:var(--red-bg);color:var(--red-text)}
+  .badge-amber{background:var(--amber-bg);color:var(--amber-text)}
+  .badge-blue{background:var(--blue-bg);color:var(--blue-text)}
+
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;font-size:13px;font-weight:500;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s;white-space:nowrap}
+  .btn:hover{background:var(--surface2)}
+  .btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .btn-primary:hover{background:var(--blue-text);border-color:var(--blue-text)}
+  .btn-danger{background:var(--red);color:#fff;border-color:var(--red)}
+  .btn-danger:hover{background:#961e14}
+  .btn-success{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn-success:hover{background:#1a4a1a}
+  .btn-sm{padding:4px 10px;font-size:12px}
+
+  /* SEARCH */
+  .search-input{padding:7px 12px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;width:220px;outline:none}
+  .search-input:focus{border-color:var(--blue)}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);width:500px;max-width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+  .modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .modal-title{font-size:15px;font-weight:600}
+  .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);line-height:1;padding:2px 6px;border-radius:6px}
+  .modal-close:hover{background:var(--surface2);color:var(--text)}
+  .modal-body{padding:20px}
+  .modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+  /* FORM */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-group{display:flex;flex-direction:column;gap:5px}
+  .form-group.full{grid-column:span 2}
+  .form-label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+  .form-input{padding:8px 11px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:.15s}
+  .form-input:focus{border-color:var(--blue)}
+  select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b6b66' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+
+  /* ALERT */
+  .alert-bar{padding:10px 16px;border-radius:var(--radius);font-size:13px;margin-bottom:14px;font-weight:500;display:none}
+  .alert-bar.show{display:block}
+  .alert-success{background:var(--green-bg);color:var(--green-text)}
+  .alert-error{background:var(--red-bg);color:var(--red-text)}
+
+  /* REPORTS BARS */
+  .bar-row{display:flex;align-items:center;gap:10px;padding:6px 18px}
+  .bar-label{width:120px;font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;background:var(--blue);transition:width .5s ease}
+  .bar-fill.red{background:var(--red)}
+  .bar-val{width:50px;text-align:right;font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+
+  /* MONO */
+  .mono{font-family:'DM Mono',monospace;font-size:12px}
+
+  /* SPINNER */
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* SKU PILL */
+  .sku{font-family:'DM Mono',monospace;font-size:11px;background:var(--surface2);padding:2px 7px;border-radius:5px;color:var(--text2)}
+
+  .fw{font-weight:600}
+  .text-muted{color:var(--text3)}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-name">WareHouse Pro</div>
+    <div class="logo-tag">JDBC · inventory_db</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="nav('dashboard',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="6" height="6" rx="1.2"/><rect x="9" y="1" width="6" height="6" rx="1.2"/><rect x="1" y="9" width="6" height="6" rx="1.2"/><rect x="9" y="9" width="6" height="6" rx="1.2"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="nav('products',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4l6-3 6 3v8l-6 3-6-3V4z"/><path d="M8 1v14M2 4l6 3 6-3"/></svg>
+      Products
+    </div>
+    <div class="nav-item" onclick="nav('orders',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2h10l1 4H2L3 2z"/><path d="M2 6v8h12V6"/><path d="M6 10h4"/></svg>
+      Orders
+    </div>
+    <div class="nav-item" onclick="nav('suppliers',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="5" r="3"/><path d="M1 14v-1a5 5 0 0110 0v1"/><path d="M13 7l2 2-2 2M11 9h4"/></svg>
+      Suppliers
+    </div>
+    <div class="nav-item" onclick="nav('warehouses',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6l7-5 7 5v9H1V6z"/><rect x="5" y="9" width="6" height="6" rx="1"/></svg>
+      Warehouses
+    </div>
+    <div class="nav-item" onclick="nav('reports',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14V5l4-4h8v13H2z"/><path d="M6 1v4H2"/><path d="M5 9h6M5 11h4"/></svg>
+      Reports
+    </div>
+  </nav>
+  <div class="sidebar-footer">v1.0 · localhost:8080</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-right">
+      <span id="db-status" class="badge badge-green">● Connected</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="global-alert" class="alert-bar"></div>
+
+    <!-- ── DASHBOARD ─────────────────────────────────── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total products</div><div class="stat-value v-blue" id="s-products">—</div><div class="stat-sub">across all warehouses</div></div>
+        <div class="stat-card"><div class="stat-label">Stock units</div><div class="stat-value v-green" id="s-units">—</div><div class="stat-sub">in inventory</div></div>
+        <div class="stat-card"><div class="stat-label">Low stock alerts</div><div class="stat-value v-red" id="s-low">—</div><div class="stat-sub">items need reorder</div></div>
+        <div class="stat-card"><div class="stat-label">Total orders</div><div class="stat-value v-amber" id="s-orders">—</div><div class="stat-sub">stock movements</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Low stock alerts</span><span class="badge badge-red" id="low-badge">0</span></div>
+          <table class="table"><thead><tr><th>Product</th><th>Qty</th><th>Reorder at</th></tr></thead><tbody id="low-body"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent orders</span></div>
+          <table class="table"><thead><tr><th>Product</th><th>Type</th><th>Qty</th><th>Date</th></tr></thead><tbody id="recent-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PRODUCTS ───────────────────────────────────── -->
+    <div class="panel" id="panel-products">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">All products</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="search-input" id="prod-search" placeholder="Search name or SKU…" oninput="searchProducts()">
+            <button class="btn btn-primary" onclick="openModal('m-add-product')">+ Add product</button>
+          </div>
+        </div>
+        <table class="table">
+          <thead><tr><th>ID</th><th>Name</th><th>SKU</th><th>Category</th><th>Price</th><th>Qty</th><th>Status</th><th>Warehouse</th><th>Actions</th></tr></thead>
+          <tbody id="prod-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ORDERS ─────────────────────────────────────── -->
+    <div class="panel" id="panel-orders">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Stock movements</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn" onclick="loadOrders('IN')">IN only</button>
+            <button class="btn" onclick="loadOrders('OUT')">OUT only</button>
+            <button class="btn" onclick="loadOrders('')">All</button>
+            <button class="btn btn-primary" onclick="openModal('m-add-order')">+ New order</button>
+          </div>
+        </div>
+        <table class="table">
+          <thead><tr><th>ID</th><th>Product</th><th>Type</th><th>Qty</th><th>Notes</th><th>Date</th></tr></thead>
+          <tbody id="order-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SUPPLIERS ──────────────────────────────────── -->
+    <div class="panel" id="panel-suppliers">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Suppliers</span>
+          <button class="btn btn-primary" onclick="openModal('m-add-supplier')">+ Add supplier</button>
+        </div>
+        <table class="table">
+          <thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Address</th><th>Actions</th></tr></thead>
+          <tbody id="supplier-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── WAREHOUSES ─────────────────────────────────── -->
+    <div class="panel" id="panel-warehouses">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Warehouses</span>
+          <button class="btn btn-primary" onclick="openModal('m-add-warehouse')">+ Add warehouse</button>
+        </div>
+        <table class="table">
+          <thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Capacity</th><th>Used</th><th>Available</th><th>Usage</th><th>Actions</th></tr></thead>
+          <tbody id="wh-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── REPORTS ─────────────────────────────────────── -->
+    <div class="panel" id="panel-reports">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Inventory value</div><div class="stat-value v-green" id="r-value">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total stock IN</div><div class="stat-value v-green" id="r-in">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total stock OUT</div><div class="stat-value v-red" id="r-out">—</div></div>
+        <div class="stat-card"><div class="stat-label">Active suppliers</div><div class="stat-value" id="r-sup">—</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Stock by category</span></div>
+          <div id="cat-bars" style="padding:8px 0"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Warehouse capacity</span></div>
+          <div id="wh-bars" style="padding:8px 0"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ MODALS ══════════════════════════════════════════════════════ -->
+
+<!-- Add Product -->
+<div class="modal-overlay" id="m-add-product">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add product</span><button class="modal-close" onclick="closeModal('m-add-product')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="ap-name" placeholder="e.g. Steel Bolt M8"></div>
+        <div class="form-group"><label class="form-label">SKU</label><input class="form-input" id="ap-sku" placeholder="e.g. SB-M8-001"></div>
+        <div class="form-group"><label class="form-label">Category</label><input class="form-input" id="ap-cat" placeholder="e.g. Hardware"></div>
+        <div class="form-group"><label class="form-label">Price (₹)</label><input class="form-input" type="number" id="ap-price" placeholder="0.00" step="0.01" min="0"></div>
+        <div class="form-group"><label class="form-label">Quantity</label><input class="form-input" type="number" id="ap-qty" placeholder="0" min="0"></div>
+        <div class="form-group"><label class="form-label">Reorder level</label><input class="form-input" type="number" id="ap-reorder" placeholder="10" min="0"></div>
+        <div class="form-group"><label class="form-label">Supplier</label><select class="form-input" id="ap-supplier"><option value="0">— None —</option></select></div>
+        <div class="form-group"><label class="form-label">Warehouse</label><select class="form-input" id="ap-warehouse"><option value="0">— None —</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('m-add-product')">Cancel</button>
+      <button class="btn btn-primary" onclick="addProduct()">Add product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Product -->
+<div class="modal-overlay" id="m-edit-product">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Edit product</span><button class="modal-close" onclick="closeModal('m-edit-product')">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ep-id">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="ep-name"></div>
+        <div class="form-group"><label class="form-label">SKU</label><input class="form-input" id="ep-sku"></div>
+        <div class="form-group"><label class="form-label">Category</label><input class="form-input" id="ep-cat"></div>
+        <div class="form-group"><label class="form-label">Price (₹)</label><input class="form-input" type="number" id="ep-price" step="0.01"></div>
+        <div class="form-group"><label class="form-label">Reorder level</label><input class="form-input" type="number" id="ep-reorder"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('m-edit-product')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditProduct()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Update Stock -->
+<div class="modal-overlay" id="m-update-stock">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Update stock</span><button class="modal-close" onclick="closeModal('m-update-stock')">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="us-id">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">Product</label><input class="form-input" id="us-name" disabled></div>
+        <div class="form-group full"><label class="form-label">New quantity</label><input class="form-input" type="number" id="us-qty" min="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('m-update-stock')">Cancel</button>
+      <button class="btn btn-success" onclick="doUpdateStock()">Update stock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Order -->
+<div class="modal-overlay" id="m-add-order">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">New stock order</span><button class="modal-close" onclick="closeModal('m-add-order')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">Product</label><select class="form-input" id="ao-product"><option value="">— Select product —</option></select></div>
+        <div class="form-group"><label class="form-label">Order type</label>
+          <select class="form-input" id="ao-type">
+            <option value="IN">IN — Stock received</option>
+            <option value="OUT">OUT — Stock dispatched</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Quantity</label><input class="form-input" type="number" id="ao-qty" placeholder="0" min="1"></div>
+        <div class="form-group full"><label class="form-label">Notes</label><input class="form-input" id="ao-notes" placeholder="Optional…"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('m-add-order')">Cancel</button>
+      <button class="btn btn-primary" onclick="addOrder()">Submit order</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Supplier -->
+<div class="modal-overlay" id="m-add-supplier">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add supplier</span><button class="modal-close" onclick="closeModal('m-add-supplier')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">Company name</label><input class="form-input" id="as-name" placeholder="e.g. Tata Steel Ltd"></div>
+        <div class="form-group"><label class="form-label">Contact person</label><input class="form-input" id="as-contact" placeholder="Name"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="as-email" placeholder="email@company.com"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="as-phone" placeholder="+91 98765 43210"></div>
+        <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="as-addr" placeholder="City, State"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('m-add-supplier')">Cancel</button>
+      <button class="btn btn-primary" onclick="addSupplier()">Add supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Warehouse -->
+<div class="modal-overlay" id="m-add-warehouse">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add warehouse</span><button class="modal-close" onclick="closeModal('m-add-warehouse')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">Warehouse name</label><input class="form-input" id="aw-name" placeholder="e.g. Pune Central Depot"></div>
+        <div class="form-group full"><label class="form-label">Location</label><input class="form-input" id="aw-loc" placeholder="Full address"></div>
+        <div class="form-group full"><label class="form-label">Capacity (units)</label><input class="form-input" type="number" id="aw-cap" placeholder="5000" min="1"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('m-add-warehouse')">Cancel</button>
+      <button class="btn btn-primary" onclick="addWarehouse()">Add warehouse</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8080';
+let suppliers = [], warehouses = [], products = [];
+
+// ── NAV ──────────────────────────────────────────────────────────────────────
+function nav(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {dashboard:'Dashboard',products:'Products',orders:'Orders',suppliers:'Suppliers',warehouses:'Warehouses',reports:'Reports'};
+  document.getElementById('page-title').textContent = titles[id] || id;
+  if (id === 'dashboard')  loadDashboard();
+  if (id === 'products')   loadProducts();
+  if (id === 'orders')     loadOrders('');
+  if (id === 'suppliers')  loadSuppliers();
+  if (id === 'warehouses') loadWarehouses();
+  if (id === 'reports')    loadReports();
+}
+
+// ── ALERTS ───────────────────────────────────────────────────────────────────
+function showAlert(msg, type = 'success') {
+  const el = document.getElementById('global-alert');
+  el.textContent = msg;
+  el.className = 'alert-bar show alert-' + type;
+  setTimeout(() => el.className = 'alert-bar', 3500);
+}
+
+// ── MODALS ───────────────────────────────────────────────────────────────────
+function openModal(id) {
+  if (id === 'm-add-order')   populateProductDropdown('ao-product');
+  if (id === 'm-add-product') { populateDropdown('ap-supplier', suppliers, 'id', 'name'); populateDropdown('ap-warehouse', warehouses, 'id', 'name'); }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function populateDropdown(elId, arr, valKey, labelKey) {
+  const sel = document.getElementById(elId);
+  sel.innerHTML = '<option value="0">— None —</option>';
+  arr.forEach(item => sel.innerHTML += `<option value="${item[valKey]}">${item[labelKey]}</option>`);
+}
+function populateProductDropdown(elId) {
+  const sel = document.getElementById(elId);
+  sel.innerHTML = '<option value="">— Select product —</option>';
+  products.forEach(p => sel.innerHTML += `<option value="${p.id}">${p.name} (${p.sku}) — ${p.quantity} in stock</option>`);
+}
+
+// ── FETCH HELPERS ─────────────────────────────────────────────────────────────
+async function get(url) {
+  const r = await fetch(API + url);
+  return r.json();
+}
+async function post(url, data) {
+  const body = Object.entries(data).map(([k,v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&');
+  const r = await fetch(API + url, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body });
+  return r.json();
+}
+async function put(url, data) {
+  const body = Object.entries(data).map(([k,v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&');
+  const r = await fetch(API + url, { method:'PUT', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body });
+  return r.json();
+}
+async function del(url) {
+  const r = await fetch(API + url, { method:'DELETE' });
+  return r.json();
+}
+
+// ── STATUS BADGE ──────────────────────────────────────────────────────────────
+function statusBadge(p) {
+  if (p.quantity === 0)                    return '<span class="badge badge-red">Out of stock</span>';
+  if (p.quantity <= p.reorderLevel)        return '<span class="badge badge-amber">Low stock</span>';
+  return '<span class="badge badge-green">In stock</span>';
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const d = await get('/api/dashboard');
+  document.getElementById('s-products').textContent = d.totalProducts;
+  document.getElementById('s-units').textContent    = d.totalUnits.toLocaleString('en-IN');
+  document.getElementById('s-low').textContent      = d.lowStock.length;
+  document.getElementById('s-orders').textContent   = d.totalOrders;
+  document.getElementById('low-badge').textContent  = d.lowStock.length;
+
+  const lb = document.getElementById('low-body');
+  lb.innerHTML = d.lowStock.length
+    ? d.lowStock.map(p => `<tr><td class="fw">${p.name}</td><td style="color:var(--red);font-weight:600">${p.quantity}</td><td>${p.reorderLevel}</td></tr>`).join('')
+    : '<tr class="empty-row"><td colspan="3">All stock levels OK</td></tr>';
+
+  const rb = document.getElementById('recent-body');
+  rb.innerHTML = d.recentOrders.length
+    ? d.recentOrders.map(o => `<tr>
+        <td>${o.productName}</td>
+        <td><span class="badge ${o.orderType==='IN'?'badge-green':'badge-red'}">${o.orderType}</span></td>
+        <td class="mono">${o.quantity}</td>
+        <td class="text-muted" style="font-size:12px">${o.date}</td>
+      </tr>`).join('')
+    : '<tr class="empty-row"><td colspan="4">No orders yet</td></tr>';
+}
+
+// ── PRODUCTS ─────────────────────────────────────────────────────────────────
+async function loadProducts(search = '') {
+  const url = search ? `/api/products?search=${encodeURIComponent(search)}` : '/api/products';
+  products = await get(url);
+  const tb = document.getElementById('prod-body');
+  tb.innerHTML = products.length
+    ? products.map(p => `<tr>
+        <td class="mono text-muted">${p.id}</td>
+        <td class="fw">${p.name}</td>
+        <td><span class="sku">${p.sku}</span></td>
+        <td><span class="badge badge-blue">${p.category}</span></td>
+        <td class="mono">₹${parseFloat(p.price).toFixed(2)}</td>
+        <td class="fw mono">${p.quantity}</td>
+        <td>${statusBadge(p)}</td>
+        <td class="text-muted" style="font-size:12px">${p.warehouseName}</td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="openEdit(${p.id})">Edit</button>
+          <button class="btn btn-sm btn-success" onclick="openUpdateStock(${p.id},'${p.name.replace(/'/g,"\\'")}',${p.quantity})">Stock</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.id},'${p.name.replace(/'/g,"\\'")}')">Del</button>
+        </td>
+      </tr>`).join('')
+    : '<tr class="empty-row"><td colspan="9">No products found.</td></tr>';
+}
+
+function searchProducts() {
+  const kw = document.getElementById('prod-search').value;
+  loadProducts(kw);
+}
+
+async function addProduct() {
+  const data = {
+    name: document.getElementById('ap-name').value.trim(),
+    sku: document.getElementById('ap-sku').value.trim(),
+    category: document.getElementById('ap-cat').value.trim() || 'General',
+    price: document.getElementById('ap-price').value || '0',
+    quantity: document.getElementById('ap-qty').value || '0',
+    reorderLevel: document.getElementById('ap-reorder').value || '10',
+    supplierId: document.getElementById('ap-supplier').value,
+    warehouseId: document.getElementById('ap-warehouse').value
+  };
+  if (!data.name || !data.sku) { showAlert('Name and SKU are required.', 'error'); return; }
+  const res = await post('/api/products', data);
+  closeModal('m-add-product');
+  if (res.success) { showAlert(`Product "${data.name}" added successfully.`); loadProducts(); loadDashboard(); }
+  else             showAlert(res.error || 'Failed to add product.', 'error');
+}
+
+function openEdit(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('ep-id').value    = p.id;
+  document.getElementById('ep-name').value  = p.name;
+  document.getElementById('ep-sku').value   = p.sku;
+  document.getElementById('ep-cat').value   = p.category;
+  document.getElementById('ep-price').value = p.price;
+  document.getElementById('ep-reorder').value = p.reorderLevel;
+  openModal('m-edit-product');
+}
+
+async function saveEditProduct() {
+  const id = document.getElementById('ep-id').value;
+  const data = {
+    id, action: 'update',
+    name: document.getElementById('ep-name').value,
+    sku:  document.getElementById('ep-sku').value,
+    category: document.getElementById('ep-cat').value,
+    price: document.getElementById('ep-price').value,
+    reorderLevel: document.getElementById('ep-reorder').value
+  };
+  const res = await put('/api/products', data);
+  closeModal('m-edit-product');
+  if (res.success) { showAlert('Product updated successfully.'); loadProducts(); }
+  else             showAlert(res.error || 'Update failed.', 'error');
+}
+
+function openUpdateStock(id, name, qty) {
+  document.getElementById('us-id').value   = id;
+  document.getElementById('us-name').value = name;
+  document.getElementById('us-qty').value  = qty;
+  openModal('m-update-stock');
+}
+
+async function doUpdateStock() {
+  const id  = document.getElementById('us-id').value;
+  const qty = document.getElementById('us-qty').value;
+  const res = await put('/api/products', { id, action: 'stock', quantity: qty });
+  closeModal('m-update-stock');
+  if (res.success) { showAlert(`Stock updated to ${qty} units.`); loadProducts(); loadDashboard(); }
+  else             showAlert(res.error || 'Update failed.', 'error');
+}
+
+async function deleteProduct(id, name) {
+  if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+  const res = await del(`/api/products?id=${id}`);
+  if (res.success) { showAlert(`Product "${name}" deleted.`, 'error'); loadProducts(); loadDashboard(); }
+  else             showAlert(res.error || 'Delete failed.', 'error');
+}
+
+// ── ORDERS ───────────────────────────────────────────────────────────────────
+async function loadOrders(type = '') {
+  const url = type ? `/api/orders?type=${type}` : '/api/orders';
+  const list = await get(url);
+  const tb = document.getElementById('order-body');
+  tb.innerHTML = list.length
+    ? list.map(o => `<tr>
+        <td class="mono text-muted">${o.id}</td>
+        <td class="fw">${o.productName}</td>
+        <td><span class="badge ${o.orderType==='IN'?'badge-green':'badge-red'}">${o.orderType}</span></td>
+        <td class="mono fw">${o.quantity}</td>
+        <td class="text-muted">${o.notes === '—' ? '' : o.notes}</td>
+        <td class="text-muted" style="font-size:12px">${o.date}</td>
+      </tr>`).join('')
+    : '<tr class="empty-row"><td colspan="6">No orders found.</td></tr>';
+}
+
+async function addOrder() {
+  const data = {
+    productId: document.getElementById('ao-product').value,
+    orderType: document.getElementById('ao-type').value,
+    quantity:  document.getElementById('ao-qty').value,
+    notes:     document.getElementById('ao-notes').value
+  };
+  if (!data.productId || !data.quantity || parseInt(data.quantity) < 1) {
+    showAlert('Select a product and enter a valid quantity.', 'error'); return;
+  }
+  const res = await post('/api/orders', data);
+  closeModal('m-add-order');
+  if (res.success) { showAlert(`Order #${res.id} recorded successfully.`); loadOrders(''); loadDashboard(); }
+  else             showAlert(res.error || 'Order failed.', 'error');
+}
+
+// ── SUPPLIERS ────────────────────────────────────────────────────────────────
+async function loadSuppliers() {
+  suppliers = await get('/api/suppliers');
+  const tb = document.getElementById('supplier-body');
+  tb.innerHTML = suppliers.length
+    ? suppliers.map(s => `<tr>
+        <td class="mono text-muted">${s.id}</td>
+        <td class="fw">${s.name}</td>
+        <td>${s.contact}</td>
+        <td style="color:var(--blue)">${s.email}</td>
+        <td class="mono">${s.phone}</td>
+        <td class="text-muted">${s.address}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteSupplier(${s.id},'${s.name.replace(/'/g,"\\'")}')">Delete</button></td>
+      </tr>`).join('')
+    : '<tr class="empty-row"><td colspan="7">No suppliers found.</td></tr>';
+}
+
+async function addSupplier() {
+  const data = {
+    name:    document.getElementById('as-name').value.trim(),
+    contact: document.getElementById('as-contact').value.trim(),
+    email:   document.getElementById('as-email').value.trim(),
+    phone:   document.getElementById('as-phone').value.trim(),
+    address: document.getElementById('as-addr').value.trim()
+  };
+  if (!data.name) { showAlert('Supplier name is required.', 'error'); return; }
+  const res = await post('/api/suppliers', data);
+  closeModal('m-add-supplier');
+  if (res.success) { showAlert(`Supplier "${data.name}" added.`); loadSuppliers(); }
+  else             showAlert(res.error || 'Failed.', 'error');
+}
+
+async function deleteSupplier(id, name) {
+  if (!confirm(`Delete supplier "${name}"?`)) return;
+  const res = await del(`/api/suppliers?id=${id}`);
+  if (res.success) { showAlert(`Supplier "${name}" deleted.`, 'error'); loadSuppliers(); }
+  else             showAlert(res.error || 'Delete failed.', 'error');
+}
+
+// ── WAREHOUSES ───────────────────────────────────────────────────────────────
+async function loadWarehouses() {
+  warehouses = await get('/api/warehouses');
+  const tb = document.getElementById('wh-body');
+  tb.innerHTML = warehouses.length
+    ? warehouses.map(w => {
+        const pct = parseFloat(w.usagePercent);
+        const barColor = pct > 80 ? 'red' : '';
+        const pctBadge = pct > 80 ? 'badge-red' : pct > 50 ? 'badge-amber' : 'badge-green';
+        return `<tr>
+          <td class="mono text-muted">${w.id}</td>
+          <td class="fw">${w.name}</td>
+          <td class="text-muted">${w.location}</td>
+          <td class="mono">${parseInt(w.capacity).toLocaleString('en-IN')}</td>
+          <td class="mono">${parseInt(w.usedStock).toLocaleString('en-IN')}</td>
+          <td class="mono">${parseInt(w.available).toLocaleString('en-IN')}</td>
+          <td style="min-width:120px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden">
+                <div style="width:${Math.min(pct,100)}%;height:100%;background:${pct>80?'var(--red)':'var(--blue)'};border-radius:3px"></div>
+              </div>
+              <span class="badge ${pctBadge}" style="font-size:10px">${Math.round(pct)}%</span>
+            </div>
+          </td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteWarehouse(${w.id},'${w.name.replace(/'/g,"\\'")}')">Delete</button></td>
+        </tr>`;
+      }).join('')
+    : '<tr class="empty-row"><td colspan="8">No warehouses found.</td></tr>';
+}
+
+async function addWarehouse() {
+  const data = {
+    name:     document.getElementById('aw-name').value.trim(),
+    location: document.getElementById('aw-loc').value.trim(),
+    capacity: document.getElementById('aw-cap').value
+  };
+  if (!data.name || !data.capacity) { showAlert('Name and capacity are required.', 'error'); return; }
+  const res = await post('/api/warehouses', data);
+  closeModal('m-add-warehouse');
+  if (res.success) { showAlert(`Warehouse "${data.name}" added.`); loadWarehouses(); }
+  else             showAlert(res.error || 'Failed.', 'error');
+}
+
+async function deleteWarehouse(id, name) {
+  if (!confirm(`Delete warehouse "${name}"?`)) return;
+  const res = await del(`/api/warehouses?id=${id}`);
+  if (res.success) { showAlert(`Warehouse "${name}" deleted.`, 'error'); loadWarehouses(); }
+  else             showAlert(res.error || 'Delete failed.', 'error');
+}
+
+// ── REPORTS ──────────────────────────────────────────────────────────────────
+async function loadReports() {
+  const [dash, prods, sups, whs, ordIn, ordOut] = await Promise.all([
+    get('/api/dashboard'),
+    get('/api/products'),
+    get('/api/suppliers'),
+    get('/api/warehouses'),
+    get('/api/orders?type=IN'),
+    get('/api/orders?type=OUT')
+  ]);
+
+  const invValue = prods.reduce((a, p) => a + parseFloat(p.price) * p.quantity, 0);
+  const totalIn  = ordIn.reduce((a, o) => a + o.quantity, 0);
+  const totalOut = ordOut.reduce((a, o) => a + o.quantity, 0);
+
+  document.getElementById('r-value').textContent = '₹' + invValue.toLocaleString('en-IN', {minimumFractionDigits:0, maximumFractionDigits:0});
+  document.getElementById('r-in').textContent    = totalIn.toLocaleString('en-IN') + ' units';
+  document.getElementById('r-out').textContent   = totalOut.toLocaleString('en-IN') + ' units';
+  document.getElementById('r-sup').textContent   = sups.length;
+
+  // Category bars
+  const cats = {};
+  prods.forEach(p => cats[p.category] = (cats[p.category] || 0) + p.quantity);
+  const maxCat = Math.max(...Object.values(cats), 1);
+  document.getElementById('cat-bars').innerHTML = Object.entries(cats).length
+    ? Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([c,v]) =>
+        `<div class="bar-row">
+          <span class="bar-label">${c}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxCat*100)}%"></div></div>
+          <span class="bar-val">${v}</span>
+        </div>`).join('')
+    : '<div style="padding:12px 18px;color:var(--text3)">No products yet.</div>';
+
+  // Warehouse bars
+  document.getElementById('wh-bars').innerHTML = whs.length
+    ? whs.map(w => {
+        const pct = parseFloat(w.usagePercent);
+        return `<div class="bar-row">
+          <span class="bar-label">${w.name}</span>
+          <div class="bar-track"><div class="bar-fill ${pct>80?'red':''}" style="width:${Math.min(pct,100)}%"></div></div>
+          <span class="bar-val">${Math.round(pct)}%</span>
+        </div>`;
+      }).join('')
+    : '<div style="padding:12px 18px;color:var(--text3)">No warehouses yet.</div>';
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+(async () => {
+  try {
+    await Promise.all([loadSuppliers(), loadWarehouses(), get('/api/products').then(p => products = p)]);
+    loadDashboard();
+  } catch(e) {
+    document.getElementById('db-status').textContent = '● Disconnected';
+    document.getElementById('db-status').className = 'badge badge-red';
+    showAlert('Cannot connect to Java server. Make sure Server.java is running on port 8080.', 'error');
+  }
+})();
+</script>
+</body>
+</html>
